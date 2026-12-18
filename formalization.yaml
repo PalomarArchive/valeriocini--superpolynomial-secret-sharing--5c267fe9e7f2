@@ -1,0 +1,164 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "A superpolynomial lower bound for perfect secret sharing"
+  description: >-
+    A Lean 4 proof of a superpolynomial lower bound on share size for perfect
+    secret sharing. There is a sequence ε(n) → 0 such that, for all
+    sufficiently large n, some monotone access structure on n parties has the
+    following property: every perfect secret-sharing scheme for it, with
+    jointly distributed discrete random variables (secret S of finite positive
+    entropy, shares X_1, ..., X_n), has a share with
+    H(X_i) ≥ n^((1/2 − ε(n)) log₂ log₂ n) · H(S).
+    Perfect means H(S | X_A) = 0 for every authorized set A and
+    H(S | X_A) = H(S) for every unauthorized set A. The access structure is
+    fixed before the scheme. The best general lower bound previously known to
+    the authors is Csirmaz's Ω(n / log n). The development also proves the
+    fixed-loss form: for every δ > 0 and all large n, the bound holds with
+    exponent (1/2 − δ) log₂ log₂ n for an explicit family of access
+    structures.
+  authors:
+    - "Jarosław Błasiok"
+    - "Jeffrey Champion"
+    - "Valerio Cini"
+    - "Paul Lou"
+    - "Giulio Malavolta"
+  license: "CC-BY-4.0"
+  responsible_maintainers:
+    - "Valerio Cini"
+
+classification:
+  arxiv: ["cs.CR", "cs.IT"]
+  msc2020: ["94A62", "94A17"]
+
+sources:
+  - title: "A superpolynomial lower bound for perfect secret sharing (Theorem 1 of the authors' unpublished manuscript)"
+    type: original-proof
+    relationship: other
+    authors:
+      - "Jarosław Błasiok"
+      - "Jeffrey Champion"
+      - "Valerio Cini"
+      - "Paul Lou"
+      - "Giulio Malavolta"
+    note: >-
+      The result is first presented by this formalization. The authors'
+      manuscript stating it as Theorem 1 is not yet public.
+    author_endorsement: participated
+  - title: "The size of a share must be large"
+    type: paper
+    relationship: background
+    authors:
+      - "László Csirmaz"
+    location: "Journal of Cryptology 10(4), 223–231, 1997"
+    note: >-
+      Previous best lower bound for general access structures known to the
+      authors: some access structure on n parties forces a share of size
+      Ω(n / log n) times the secret.
+    author_endorsement: not-contacted
+  - title: "Secret-sharing schemes: a survey"
+    type: paper
+    relationship: background
+    authors:
+      - "Amos Beimel"
+    location: "Coding and Cryptology (IWCC 2011), LNCS 6639, 11–46, 2011"
+    note: "Survey of upper and lower bounds on share size; context for the open problem."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Formalized and proved: Theorem 1 in two forms. Secrets.theorem_one_asymptotic
+    (compared by Comparator) states the bound with a single sequence ε(n) → 0.
+    Secrets.theorem_one (not compared, since its statement names the explicit
+    access structure family Secrets.accessN and would put the whole
+    construction into the Challenge) states it for each fixed δ > 0.
+    Schemes are modelled on a discrete probability space given by its
+    positive-mass atoms; a random variable is represented by its partition into
+    level sets, which loses nothing for entropy. Entropies use natural
+    logarithms; the bound is a ratio and does not depend on the base. Shares
+    may have infinite entropy, in which case the bound holds trivially. Not
+    formalized: statistical (non-perfect) or computational secret sharing, and
+    any bound on the description size of the access structures.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: autonomous
+      models: ["GPT Astra 6.3"]
+      framework: "n/a"
+      tool_setup: >-
+        Produced the mathematical proof and the complete original Lean
+        development (Lean 4.30.0, Mathlib v4.30.0).
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "not tracked"
+      prompting_notes: "n/a"
+    - method: agent
+      models: ["Claude Opus 5.5"]
+      framework: "Claude (Anthropic) agent with a Linux workspace"
+      tool_setup: >-
+        Rebuilt and audited the original development (build, axiom report,
+        leanchecker replay, statement review). Ported it to Lean 4.37.1,
+        Mathlib v4.37.1 and Lean's module system, with only the proof changes
+        that this port required. Wrote Challenge.lean, Solution.lean,
+        comparator.json, this metadata and the README. Did not change the
+        mathematical content.
+      cost:
+        wall_time: "a few hours"
+        spend_usd: "subscription-based"
+        hardware: "cloud Linux workspace, 2 CPU cores"
+      prompting_notes: "n/a"
+  spend_usd: "not tracked"
+  notes: >-
+    The proof was found and formalized by GPT Astra 6.3. The human authors
+    checked the formal statement: the definitions of discrete law, observation,
+    conditional entropy, access structure and perfect scheme, and the
+    statement of the main theorem. They did not review the Lean proof line by
+    line; its correctness rests on the Lean kernel and the independent
+    checkers run by Palomar. Claude Opus 5.5 ported and packaged the
+    development for Palomar.
+
+fidelity:
+  divergences: >-
+    None known with respect to the authors' manuscript. Modelling choices are
+    listed in status.scope.
+
+review:
+  status: "author-verified statement; proof machine-checked, not human-reviewed"
+  reviewers:
+    - "Claude Opus 5.5 (automated statement and trust-base audit)"
+  notes: >-
+    The authors audited the Challenge statement and its definitions. An
+    automated audit rebuilt the original development from source, checked
+    that the main theorems depend only on propext, Classical.choice and
+    Quot.sound, replayed all project declarations with leanchecker, scanned
+    the sources for sorry, custom axioms, native_decide, implemented_by,
+    extern and kernel options, and read the statement's definitions against
+    the standard ones.
+
+alignment:
+  namespace: "Secrets"
+  statements:
+    - source: "Theorem 1 (vanishing-loss form)"
+      lean: "Secrets.theorem_one_asymptotic"
+      module: "Words.Asymptotic"
+      status: "proved"
+      note: "Compared by Comparator against Challenge.lean."
+    - source: "Theorem 1 (fixed-loss form)"
+      lean: "Secrets.theorem_one"
+      module: "Words.Theorem"
+      status: "proved"
+      note: >-
+        For every δ > 0 and all large n, the explicit access structure
+        Secrets.accessN gives the bound with exponent (1/2 − δ) log₂ log₂ n.
+        Not compared.
+
+acknowledgements: >-
+  Lean 4 and Mathlib. The repository layout and CI follow the Palomar
+  starter template.
